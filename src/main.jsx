@@ -71,12 +71,12 @@ function ResumeViewer({onClose}){
  </motion.div>
 }
 function App(){const [flip,setFlip]=useState(null);const [resumeOpen,setResumeOpen]=useState(false);const [welcome,setWelcome]=useState(false),[recruiter,setRecruiter]=useState(false),[menu,setMenu]=useState(false),[project,setProject]=useState(null),[stage,setStage]=useState(0),[tourOpen,setTourOpen]=useState(false),[tourStep,setTourStep]=useState(0);const reduced=useReducedMotion();
-// First visit opens straight to the work; welcome tour remains optional.
+useEffect(()=>{if(!sessionStorage.getItem('cyril-welcomed'))setWelcome(true)},[]);
 useEffect(()=>{const fn=e=>{if(e.key==='Escape'){setWelcome(false);setProject(null);setTourOpen(false);setFlip(null);setMenu(false);setResumeOpen(false)}};window.addEventListener('keydown',fn);return()=>window.removeEventListener('keydown',fn)},[]);
 useEffect(()=>{document.body.style.overflow=welcome||project||tourOpen||resumeOpen?'hidden':'';return()=>document.body.style.overflow=''},[welcome,project,tourOpen,resumeOpen]);
 const dismiss=()=>{sessionStorage.setItem('cyril-welcomed','1');setWelcome(false)};
 const turnPage=(next)=>{if(next<0||next>=tour.length||next===tourStep||flip)return;if(reduced){setTourStep(next);return}setFlip({from:tourStep,to:next,direction:next>tourStep?1:-1});setTourStep(next)};
-const startRecruiterTour=()=>{setRecruiter(true);dismiss();setMenu(false);setTourStep(0);setFlip(null);setTimeout(()=>document.getElementById('recruiter-overview')?.scrollIntoView({behavior:'smooth'}),0)};
+const startRecruiterTour=()=>{setRecruiter(true);dismiss();setMenu(false);setTourStep(0);setFlip(null);setTourOpen(true)};
 const scroll=id=>{dismiss();setMenu(false);document.getElementById(id)?.scrollIntoView({behavior:reduced?'auto':'smooth'})};
 return <div className={"app "+(recruiter?"recruiter-active":"")}><div className="ambient ambient-a"/><div className="ambient ambient-b"/>
 <header className="header"><div className="nav shell"><button className="brand" onClick={()=>scroll('home')} aria-label="Back to top"><span className="prompt">›_</span> Cyril<span className="brand-dot">.</span></button><nav className={'navlinks '+(menu?'visible':'')} aria-label="Main navigation">{['Home','Projects','Experience','Skills','Contact'].map(s=><button key={s} onClick={()=>scroll(s.toLowerCase())}>{s}</button>)}</nav><div className="navright"><button className={'mode '+(recruiter?'enabled':'')} onClick={()=>{if(recruiter){setRecruiter(false);setTourOpen(false)}else startRecruiterTour()}} aria-pressed={recruiter}><BriefcaseBusiness size={16}/> <span>Recruiter Mode</span><span className="switch"><span/></span></button><button className="mobile-menu" onClick={()=>setMenu(v=>!v)} aria-label="Toggle navigation">{menu?<X/>:<Menu/>}</button></div></div></header>
